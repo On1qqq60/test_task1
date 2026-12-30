@@ -9,11 +9,14 @@ import (
 	"time"
 
 	"pet_shop/intarnal/config"
+	handler_orders "pet_shop/intarnal/handler/order"
 	handler_products "pet_shop/intarnal/handler/product"
 	handler_users "pet_shop/intarnal/handler/user"
 	"pet_shop/intarnal/migrate"
+	repository_orders "pet_shop/intarnal/repository/order"
 	repository_products "pet_shop/intarnal/repository/product"
 	repository_users "pet_shop/intarnal/repository/user"
+	service_orders "pet_shop/intarnal/service/order"
 	service_products "pet_shop/intarnal/service/product"
 	service_users "pet_shop/intarnal/service/user"
 
@@ -39,16 +42,20 @@ func main() {
 
 	productRepo := repository_products.NewProductRepository(pool)
 	userRepo := repository_users.NewUserRepository(pool)
+	orderRepo := repository_orders.NewOrderRepository(pool)
 
 	productSvc := service_products.NewProductService(productRepo)
 	userSvc := service_users.NewUserService(userRepo)
+	orderSvc := service_orders.NewOrderService(orderRepo, userSvc)
 
 	productHandler := handler_products.NewProductHandler(productSvc)
 	userHandler := handler_users.NewUserHandler(userSvc)
+	orderHandler := handler_orders.NewOrderHandler(orderSvc)
 
 	app := fiber.New()
 	handler_products.RegisterProductRoutes(app, productHandler, cfg.AuthUser, cfg.AuthPassword)
 	handler_users.RegisterUserRoutes(app, userHandler, cfg.AuthUser, cfg.AuthPassword)
+	handler_orders.RegisterOrderRoutes(app, orderHandler, cfg.AuthUser, cfg.AuthPassword)
 
 	go func() {
 		addr := ":" + cfg.HTTPPort

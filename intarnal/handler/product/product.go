@@ -137,6 +137,9 @@ func writeServiceError(c *fiber.Ctx, err error) error {
 	case errors.Is(err, service_products.ErrInvalidRequest):
 		render.Status(c, fiber.StatusBadRequest)
 		return render.JSON(c, dto_product.ErrorResponse{Error: err.Error()})
+	case errors.Is(err, service_products.ErrProductInUse):
+		render.Status(c, fiber.StatusConflict)
+		return render.JSON(c, dto_product.ErrorResponse{Error: err.Error()})
 	case errors.Is(err, service_products.ErrNotFound):
 		render.Status(c, fiber.StatusNotFound)
 		return render.JSON(c, dto_product.ErrorResponse{Error: err.Error()})

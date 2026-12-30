@@ -7,11 +7,15 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+const foreignKeyViolationCode = "23503"
+
 var (
 	ErrNotFound = errors.New("not found")
+	ErrInUse    = errors.New("product is used in orders")
 )
 
 type ProductRepository interface {
@@ -101,6 +105,10 @@ func (r *productRepository) UpdateProduct(ctx context.Context, product products.
 func (r *productRepository) DeleteProduct(ctx context.Context, id uuid.UUID) error {
 	res, err := r.db.Exec(ctx, `DELETE FROM products WHERE id = $1`, id)
 	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == foreignKeyViolationCode {
+			return ErrInUse
+		}
 		return err
 	}
 	if res.RowsAffected() == 0 {

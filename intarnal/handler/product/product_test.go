@@ -124,6 +124,7 @@ func TestProductStatuses(t *testing.T) {
 		{"delete", "DELETE", existing, "", nil, 204},
 		{"delete bad id", "DELETE", "/products/abc", "", nil, 400},
 		{"delete missing", "DELETE", missing, "", nil, 404},
+		{"delete in use", "DELETE", existing, "", repository_products.ErrInUse, 409},
 		{"delete internal", "DELETE", existing, "", errDB, 500},
 	}
 

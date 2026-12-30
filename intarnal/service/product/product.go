@@ -17,6 +17,7 @@ import (
 var (
 	ErrInvalidRequest = errors.New("invalid request")
 	ErrNotFound       = errors.New("not found")
+	ErrProductInUse   = errors.New("product is used in orders")
 )
 
 type ProductService interface {
@@ -117,6 +118,9 @@ func (s *productService) DeleteProduct(ctx context.Context, id uuid.UUID) error 
 func mapRepoError(err error) error {
 	if errors.Is(err, repository_products.ErrNotFound) {
 		return ErrNotFound
+	}
+	if errors.Is(err, repository_products.ErrInUse) {
+		return ErrProductInUse
 	}
 	return err
 }
